@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<title>Idle RPG — ULTIMATE</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body{background:#0b1020;color:#e5e7eb;font-family:system-ui;margin:0;padding:12px}
+.panel{background:#12183a;border-radius:12px;padding:12px;margin-bottom:12px}
+.row{display:flex;justify-content:space-between;margin:6px 0}
+.badge{background:rgba(255,255,255,.1);border-radius:999px;padding:2px 8px;font-size:12px}
+.btn{cursor:pointer}
+</style>
+</head>
+<body>
+
+<div class="panel">
+<b>Idle RPG — Ultimate Build</b>
+<div class="row"><span>關卡</span><span id="stage" class="badge">1</span></div>
+<div class="row"><span>金幣</span><span id="gold" class="badge">0</span></div>
+<div class="row"><span>鑽石</span><span id="dia" class="badge">0</span></div>
+<div class="row"><span>材料</span><span id="mats" class="badge">0</span></div>
+<div class="row"><span>時裝碎片</span><span id="shards" class="badge">0</span></div>
+</div>
+
+<div class="panel">
+<b>世界 Boss（唯一鑽石來源）</b>
+<div class="row"><span class="btn badge" onclick="boss()">挑戰 Boss</span></div>
+</div>
+
+<div class="panel">
+<b>掛機遠征（60 秒）</b>
+<div class="row"><span id="expStatus" class="badge">未開始</span></div>
+<div class="row">
+<span class="btn badge" onclick="startExp()">開始</span>
+<span class="btn badge" onclick="claimExp()">領取</span>
+</div>
+</div>
+
+<div class="panel">
+<b>戰報</b>
+<div id="report">—</div>
+</div>
+
+<script>
+let s = JSON.parse(localStorage.getItem("idle_rpg_ultimate_save")||"{}");
+if(!s.stage){
+  s = {stage:1,gold:200,dia:0,mats:0,shards:0,exp:null};
+}
+
+function save(){localStorage.setItem("idle_rpg_ultimate_save",JSON.stringify(s));}
+
+function tick(){
+  s.stage++;
+  s.gold += 10 + Math.floor(s.stage/5);
+  render();
+  save();
+}
+setInterval(tick,1000);
+
+function boss(){
+  if(s.stage < 20) return alert("需要關卡 20 以上");
+  let gain = 3;
+  s.dia += gain;
+  document.getElementById("report").innerHTML = "擊敗 Boss，鑽石 +" + gain;
+  render(); save();
+}
+
+function startExp(){
+  if(s.exp && !s.exp.done) return;
+  s.exp = {end:Date.now()+60000,done:false,claimed:false};
+  render(); save();
+}
+
+function claimExp(){
+  if(!s.exp || !s.exp.done || s.exp.claimed) return;
+  s.exp.claimed=true;
+  s.gold += 300;
+  s.mats += 2;
+  document.getElementById("report").innerHTML = "遠征完成：金幣 +300｜材料 +2";
+  render(); save();
+}
+
+setInterval(function(){
+  if(s.exp && !s.exp.done && Date.now()>=s.exp.end){
+    s.exp.done=true;
+  }
+  render();
+},1000);
+
+function render(){
+  document.getElementById("stage").innerText=s.stage;
+  document.getElementById("gold").innerText=s.gold;
+  document.getElementById("dia").innerText=s.dia;
+  document.getElementById("mats").innerText=s.mats;
+  document.getElementById("shards").innerText=s.shards;
+
+  if(!s.exp) document.getElementById("expStatus").innerText="未開始";
+  else if(s.exp.claimed) document.getElementById("expStatus").innerText="已領取";
+  else if(s.exp.done) document.getElementById("expStatus").innerText="可領取";
+  else document.getElementById("expStatus").innerText="進行中";
+}
+
+render();
+</script>
+</body>
+</html>
